@@ -1,0 +1,2 @@
+*.safetensors filter=lfs diff=lfs merge=lfs -text
+models/semantic-rubert/pytorch_model.bin filter=lfs diff=lfs merge=lfs -text

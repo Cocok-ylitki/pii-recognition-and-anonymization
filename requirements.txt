@@ -1,0 +1,6 @@
+torch==2.14.1
+transformers==5.20.2
+pymorphy3==2.0.6
+pymorphy3-dicts-ru==2.4.417150.4580142
+Faker==40.43.0
+PySocks==1.7.1

@@ -1,0 +1,152 @@
+{
+  "encoder": "semantic-rubert",
+  "encoder_layers": 12,
+  "seed": 1303,
+  "device": "cpu",
+  "transformers": "5.20.2",
+  "torch": "2.14.1+cpu",
+  "idf": false,
+  "rescale_with_baseline": false,
+  "fragment_size": 220,
+  "fragments": 2274,
+  "replacements": {
+    "CADASTRAL": 66,
+    "CARD": 66,
+    "INN": 67,
+    "MARRIAGE": 66,
+    "NAME": 827,
+    "PASSPORT": 65,
+    "PHONE": 69,
+    "SNILS": 67,
+    "SURNAME": 1303,
+    "URL": 117
+  },
+  "skipped_spans_without_letters": 0,
+  "groups": {
+    "all": {
+      "texts": 692,
+      "methods": {
+        "synonym": {
+          "precision": 0.9103866030994155,
+          "recall": 0.9165959866871214,
+          "f1": 0.9133544554962694
+        },
+        "mask_entities": {
+          "precision": 0.5589680967418744,
+          "recall": 0.6223778469824519,
+          "f1": 0.5877707329917113
+        },
+        "mask_all": {
+          "precision": 0.203440769104079,
+          "recall": 0.14597528609930818,
+          "f1": 0.1694375094356448
+        }
+      }
+    },
+    "with_entities": {
+      "texts": 664,
+      "methods": {
+        "synonym": {
+          "precision": 0.9066077248018237,
+          "recall": 0.9130789498661197,
+          "f1": 0.9097007276009547
+        },
+        "mask_entities": {
+          "precision": 0.5403703657665552,
+          "recall": 0.6064540211377596,
+          "f1": 0.5703875710148792
+        },
+        "mask_all": {
+          "precision": 0.2039660793273514,
+          "recall": 0.14674802002473536,
+          "f1": 0.17015702519090492
+        }
+      }
+    },
+    "factrueval": {
+      "texts": 132,
+      "methods": {
+        "synonym": {
+          "precision": 0.9584430750229019,
+          "recall": 0.962287467781797,
+          "f1": 0.9602711816814214
+        },
+        "mask_entities": {
+          "precision": 0.8787538460411575,
+          "recall": 0.9406022560994577,
+          "f1": 0.9065556712677539
+        },
+        "mask_all": {
+          "precision": 0.2249256607095218,
+          "recall": 0.15874183088338928,
+          "f1": 0.18558570849330747
+        }
+      }
+    },
+    "synthetic": {
+      "texts": 528,
+      "methods": {
+        "synonym": {
+          "precision": 0.9019458542267481,
+          "recall": 0.9076759029518474,
+          "f1": 0.9047090376298456
+        },
+        "mask_entities": {
+          "precision": 0.4808117463958986,
+          "recall": 0.5436194426182545,
+          "f1": 0.5095672820331313
+        },
+        "mask_all": {
+          "precision": 0.19841387118636208,
+          "recall": 0.14306339525589437,
+          "f1": 0.1657012230234822
+        }
+      }
+    },
+    "hand": {
+      "texts": 32,
+      "methods": {
+        "synonym": {
+          "precision": 0.851426012814045,
+          "recall": 0.875300008803606,
+          "f1": 0.8624723547785051
+        },
+        "mask_entities": {
+          "precision": 0.5294316615909338,
+          "recall": 0.6092158313840628,
+          "f1": 0.5631398034196051
+        },
+        "mask_all": {
+          "precision": 0.19775940687395632,
+          "recall": 0.14135948778130114,
+          "f1": 0.16447491412346893
+        }
+      }
+    }
+  },
+  "context_examples": [
+    {
+      "input": "Саша пришла домой.",
+      "output": "Тамара пришла домой."
+    },
+    {
+      "input": "Женя подписал договор.",
+      "output": "Евстафий подписал договор."
+    }
+  ],
+  "metadata": {
+    "dataset_sha256": "1d0f17de7fce43c1d5c187e33b8a70644a042f6c7d0279a9c3f4df79a4264e11",
+    "recognizer_sha256": "239e2b5cee9553e2b050daf68596e7294f0ca9dd9ea7400a12a5db27e1f39848",
+    "recognition_code_sha256": "a27c280dd846645c61f02466cc832ae37484c5ccfbe12c01bdea525fc056e7fe",
+    "encoder_sha256": "1ac687572bb6f67472ee4091cc3cfc1787dcb0e45a20aed0fc51c682f1a45080",
+    "anonymization_code_sha256": "ea8517f7d84ceaecad81f3a4e63962481168404e044f831f5c51eb5ca1b4cfcb",
+    "seconds": 249.67822509957477,
+    "python": "3.12.13"
+  },
+  "aggregation": "reference-token-weighted mean of chunk P/R/F1 within document; macro mean over documents",
+  "pdn_character_fraction": {
+    "factrueval": 0.04221739435139113,
+    "synthetic": 0.3577082709340636,
+    "hand": 0.3435462842242503
+  }
+}
