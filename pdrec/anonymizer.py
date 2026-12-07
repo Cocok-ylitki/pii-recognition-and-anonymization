@@ -133,6 +133,8 @@ class Anonymizer:
                     continue
                 new = self.names.anonymize(original, label, self.rng, cache, gender.get(start),
                                            left_context=text[max(0, start - 80):start])
+                if new is None or new == original:
+                    new = "*" * (end - start)
             else:
                 new = self._structured(label, original, cache)
             if original == new:

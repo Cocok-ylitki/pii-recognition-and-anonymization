@@ -55,6 +55,7 @@ cover/
 # Local coursework files
 /tools/build_report.py
 /results/
+/output/
 
 # Translations
 *.mo

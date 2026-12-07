@@ -132,16 +132,26 @@ class NameAnonymizer:
     def anonymize(self, value, label, rng, cache, gender_hint=None, *, left_context=""):
         preposition = _PRECEDING_PREPOSITION.search(left_context)
         case_hint = _PREPOSITION_CASE[preposition[1].lower()] if preposition else None
-        return _WORD.sub(lambda m: self._word(m.group(), label, rng, cache, gender_hint, case_hint), value)
+        parts = []
+        cursor = 0
+        for match in _WORD.finditer(value):
+            word = self._word(match.group(), label, rng, cache, gender_hint, case_hint)
+            if word is None:
+                return None
+            parts.extend((value[cursor:match.start()], word))
+            cursor = match.end()
+        parts.append(value[cursor:])
+        return "".join(parts)
 
     def _word(self, w, label, rng, cache, gender_hint, case_hint):
         if len(w) == 1:
             return self._initial(w, label, rng, cache)
         if _CYR.search(w):
-            return _apply_case(w, self._ru(w, label, rng, cache, gender_hint, case_hint))
+            new = self._ru(w, label, rng, cache, gender_hint, case_hint)
+            return _apply_case(w, new) if new is not None else None
         if _LAT.search(w):
             return _apply_case(w, self._en(w, label, rng, cache))
-        return w
+        return None
 
     def _initial(self, w, label, rng, cache):
         if _CYR.search(w):
@@ -149,7 +159,7 @@ class NameAnonymizer:
         elif _LAT.search(w):
             letters = [chr(c) for c in range(65, 91)]  # A..Z
         else:
-            return w
+            return None
         key = (label, "initial", w.lower())
         if key not in cache:
             cache[key] = rng.choice([c for c in letters if c.lower() != w.lower()])
@@ -228,6 +238,8 @@ class NameAnonymizer:
         if sel is None:
             sel = parses[0]
         tag = sel.tag
+        if not tag.case or tag.number not in {"sing", "plur"}:
+            return None
 
         fixed = label == "SURNAME" and (
             "Fixd" in tag
@@ -253,6 +265,8 @@ class NameAnonymizer:
         entry = cache.get(key)
         if entry is None:
             entry = self._choose(label, readings, fixed, rng, low)
+            if entry is None:
+                return None
             cache[key] = entry
 
         return self._form(entry, label, *top, fixed)
@@ -270,25 +284,27 @@ class NameAnonymizer:
         else:
             pool = P.surn_masc
 
+        if not pool:
+            return None
         for _ in range(_TRIES):
             entry = rng.choice(pool)
             forms = {self._form(entry, label, *r, fixed) for r in readings}
-            if len(forms) == 1 and forms.pop() != original:
+            if len(forms) == 1 and None not in forms and original not in forms:
                 return entry
 
         for _ in range(_TRIES):
             entry = rng.choice(pool)
-            if self._form(entry, label, *top, fixed) != original:
+            form = self._form(entry, label, *top, fixed)
+            if form is not None and form != original:
                 return entry
-
-        return rng.choice(pool)
+        return None
 
     @staticmethod
     def _form(entry, label, gender, number, case, fixed):
         if fixed:
             return entry.word
         grams = {number, case}
-        if label == "SURNAME" and gender == "femn" and number == "sing":
-            grams.add("femn")
+        if label == "SURNAME" and number == "sing":
+            grams.add(gender)
         form = entry.inflect(grams)
-        return form.word if form is not None else entry.word
+        return form.word if form is not None and grams <= form.tag.grammemes else None

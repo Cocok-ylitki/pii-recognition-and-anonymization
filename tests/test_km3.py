@@ -166,6 +166,18 @@ class AnonymizationTests(unittest.TestCase):
         self.assertEqual(self.anonymizer.anonymize("Анна-Мария", [("NAME", 4, 5)]),
                          "Анна-Мария")
 
+    def test_surname_uses_same_replacement_in_two_cases(self):
+        text = "Иванов подписал заявление. Иванову выдали копию."
+        spans = [("SURNAME", match.start(), match.end()) for match in re.finditer(r"\bИванову?\b", text)]
+        anonymizer = Anonymizer(random.Random(1303))
+        self.assertEqual(anonymizer.anonymize(text, spans),
+                         "Капустин подписал заявление. Капустину выдали копию.")
+
+    def test_name_without_case_is_masked_in_synonym_mode(self):
+        text = "Хайди подписала договор."
+        self.assertEqual(self.anonymizer.replacements(text, [("NAME", 0, 5)]),
+                         [("NAME", 0, 5, "*****")])
+
     def test_hyphenated_surname_preserves_components_and_case(self):
         first, second = "Иванова-Петрова", "Ивановой-Петровой"
         text = f"{first} подписала договор. {second} выдали копию."

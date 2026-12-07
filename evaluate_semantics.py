@@ -159,6 +159,7 @@ def main():
         parser.error("Предсказания не соответствуют корпусу")
     anonymizer = Anonymizer(random.Random(args.seed))
     pairs, documents, examples, support, transformed = [], [], [], Counter(), []
+    masked_fallbacks = Counter()
     skipped = 0
     for offset in range(0, len(rows), 24):
         batch = rows[offset:offset + 24]
@@ -174,6 +175,7 @@ def main():
             documents.append((row["source"], bool(replacements)))
             skipped += len(spans) - len(replacements)
             support.update(item[0] for item in replacements)
+            masked_fallbacks.update(tag for tag, a, b, value in replacements if value == "*" * (b - a))
             masked = [(tag,a,b,"*"*(b-a)) for tag,a,b,_ in replacements]
             transformed.append(dict(id=row["id"],source=row["source"],original=original,
                                     synonym=apply_replacements(original,replacements),
@@ -203,6 +205,7 @@ def main():
         "fragment_size": FRAGMENT_SIZE,
         "fragments": len(pairs),
         "replacements": dict(sorted(support.items())),
+        "masked_fallbacks": dict(sorted(masked_fallbacks.items())),
         "skipped_spans_without_letters": skipped,
         "groups": scores,
         "context_examples": examples,

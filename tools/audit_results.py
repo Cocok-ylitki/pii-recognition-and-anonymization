@@ -36,7 +36,9 @@ def main():
     (ROOT/"results/dataset_manifest.json").write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf8")
     transformed=[json.loads(line) for line in (ROOT/"results/anonymized_corpus.jsonl").read_text(encoding="utf8").splitlines()]
     assert len(transformed)==len(rows)
-    total=Counter(); unchanged=0
+    total = Counter()
+    masked_fallbacks = Counter()
+    unchanged = 0
     for source,row in zip(rows,transformed):
         assert row["id"]==source["id"] and row["original"]==source["text"]
         text=row["original"]; replacements=row["replacements"]
@@ -48,6 +50,10 @@ def main():
             assert last<=a<b<=len(text);last=b
             original=text[a:b];assert original!=value
             total[lab]+=1
+            if value and set(value) == {"*"}:
+                assert lab in {"NAME", "SURNAME"} and len(value) == b - a
+                masked_fallbacks[lab] += 1
+                continue
             d,n=digits(original),digits(value)
             if lab in {"INN","CARD","SNILS","PHONE","PASSPORT","MARRIAGE"}:
                 assert re.sub(r"[0-9]","0",original)==re.sub(r"[0-9]","0",value)
@@ -72,11 +78,13 @@ def main():
         unchanged+=not bool(replacements)
     summary=json.loads((ROOT/"semantic_metrics.json").read_text(encoding="utf8"))
     assert dict(sorted(total.items()))==summary["replacements"]
+    assert dict(sorted(masked_fallbacks.items())) == summary["masked_fallbacks"]
     expected=fingerprints(ROOT/"data",ROOT/"models/fio-rubert")
     assert all(summary["metadata"][key]==value for key,value in expected.items())
     assert summary["metadata"]["anonymization_code_sha256"]==digest([ROOT/"pdrec/anonymizer.py",ROOT/"pdrec/names.py"])
     report=dict(valid=True,texts=len(rows),unchanged_texts=unchanged,replacements=sum(total.values()),by_attribute=dict(total),
-                checks="changed values; structure; preserved parts; checksums; numeric repeats; output assembly; input hashes")
+                masked_fallbacks=sum(masked_fallbacks.values()), masked_by_attribute=dict(masked_fallbacks),
+                checks="changed values; morphology masks; structure; preserved parts; checksums; numeric repeats; output assembly; input hashes")
     (ROOT/"results/validation.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf8")
     print(json.dumps(report,ensure_ascii=False,indent=2))
 
